@@ -1,0 +1,159 @@
+
+# ==========================================================
+# CUSTOMER SERVICE CONFIGURATION
+# Java 25 | Spring Boot 4.0.2
+# Spring Cloud 2025.1.1 | MySQL 8.4
+# ==========================================================
+
+server:
+  port: 8085
+
+# ========================================================
+# CONFIG SERVER
+# ========================================================
+
+  config:
+    import: "optional:configserver:http://localhost:8888"
+
+  cloud:
+    config:
+      enabled: true
+      fail-fast: false
+
+
+# ==========================================================
+# SPRING APPLICATION CONFIGURATION
+# ==========================================================
+
+spring:
+  application:
+    name: customer-service
+
+  # MySQL Database Configuration
+  datasource:
+    url: jdbc:mysql://localhost:3306/customer_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # JPA / Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Eureka Service Discovery
+  cloud:
+    discovery:
+      enabled: true
+
+  # Multipart File Upload
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+# ==========================================================
+# SPRING SECURITY JWT CONFIGURATION
+# ==========================================================
+
+security:
+  jwt:
+    issuer: banking-auth-service
+    secret: ${JWT_SECRET:0123456789abcdef0123456789abcdef}
+
+# ==========================================================
+# EUREKA CLIENT CONFIGURATION
+# ==========================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+  instance:
+    prefer-ip-address: true
+
+# ==========================================================
+# ACTUATOR CONFIGURATION
+# ==========================================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: when-authorized
+
+  info:
+    env:
+      enabled: true
+
+# ==========================================================
+# CUSTOMER DOCUMENT STORAGE
+# ==========================================================
+
+app:
+  document-storage:
+    location: ./private-customer-documents
+    max-file-size: 5242880
+
+# ==========================================================
+# APPLICATION INFORMATION
+# ==========================================================
+
+info:
+  app:
+    name: Customer Service
+    description: Banking Customer Management Microservice
+    version: 1.0.0
+
+# ==========================================================
+# LOGGING CONFIGURATION
+# ==========================================================
+
+logging:
+  level:
+    root: INFO
+    com.banking.customer: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+
+    # Enable only during local SQL debugging.
+    # May expose sensitive parameter values.
+    # org.hibernate.orm.jdbc.bind: TRACE
+
+  file:
+    name: logs/customer-service.log
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [%X{correlationId:-NO-ID}] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [%X{correlationId:-NO-ID}] %-5level %logger{36} - %msg%n"
+
+# ==========================================================
+# SWAGGER / OPENAPI CONFIGURATION
+# ==========================================================
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: alpha
+    tags-sorter: alpha
+    display-request-duration: true
+    doc-expansion: none
+    show-actuator: false
