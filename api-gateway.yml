@@ -1,0 +1,86 @@
+
+# ==========================================
+# API GATEWAY CONFIGURATION
+# ==========================================
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    jwt:
+     secret: ${JWT_SECRET}
+     issuer: ${JWT_ISSUER}
+
+  # ========================================
+  # CONFIG SERVER
+  # ========================================
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  # ========================================
+  # SPRING CLOUD GATEWAY
+  # ========================================
+  cloud:
+    gateway:
+      server:
+        webflux:
+
+          discovery:
+            locator:
+              enabled: false
+
+          routes:
+
+            # AUTH SERVICE
+            - id: auth-service
+              uri: lb://AUTH-SERVICE
+              predicates:
+                - Path=/api/v1/auth/**
+
+            # CUSTOMER SERVICE
+            - id: customer-service
+              uri: lb://CUSTOMER-SERVICE
+              predicates:
+                - Path=/api/v1/customers/**
+
+# ==========================================
+# EUREKA CLIENT
+# ==========================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+    register-with-eureka: true
+    fetch-registry: true
+
+  instance:
+    prefer-ip-address: true
+
+# ==========================================
+# ACTUATOR
+# ==========================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+# ==========================================
+# LOGGING
+# ==========================================
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.loadbalancer: INFO
+    com.banking.gateway: DEBUG
