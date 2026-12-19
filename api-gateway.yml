@@ -48,7 +48,6 @@ security:
   jwt:
     secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER}
-    access-token-expiration: 900000
 
 # ==========================================
 # EUREKA CLIENT
