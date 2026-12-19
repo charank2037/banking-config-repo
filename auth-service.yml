@@ -1,0 +1,124 @@
+
+# ==========================================================
+# AUTH SERVICE CONFIGURATION
+# Java 25 | Spring Boot 4.0.2
+# Spring Cloud 2025.1.1 | MySQL 8.4
+# ==========================================================
+
+server:
+  port: 8081
+
+# ==========================================================
+# SPRING APPLICATION CONFIGURATION
+# ==========================================================
+
+spring:
+  application:
+    name: auth-service
+
+  # ========================================================
+  # MYSQL DATABASE CONFIGURATION
+  # ========================================================
+
+  datasource:
+    url: "jdbc:mysql://localhost:3306/auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ========================================================
+  # JPA / HIBERNATE CONFIGURATION
+  # ========================================================
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+    show-sql: true
+    open-in-view: false
+
+    properties:
+      hibernate:
+        format_sql: true
+
+  # ========================================================
+  # CONFIG SERVER
+  # ========================================================
+
+  config:
+    import: "optional:configserver:http://localhost:8888"
+
+  cloud:
+    config:
+      enabled: true
+      fail-fast: false
+
+  # ========================================================
+  # EMAIL CONFIGURATION
+  # ========================================================
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# ==========================================================
+# EUREKA DISCOVERY CONFIGURATION
+# ==========================================================
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+  instance:
+    prefer-ip-address: true
+
+# ==========================================================
+# JWT SECURITY CONFIGURATION
+# ==========================================================
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: http://localhost:8081
+
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000
+
+  # ========================================================
+  # OTP CONFIGURATION
+  # ========================================================
+
+  otp:
+    expiry-minutes: 5
+    max-attempts: 5
+    max-sends: 3
+    resend-window-minutes: 15
+
+# ==========================================================
+# LOGGING CONFIGURATION
+# ==========================================================
+
+logging:
+  level:
+    root: INFO
+    com.banking.auth: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: OFF
+
+  file:
+    name: logs/auth-service.log
