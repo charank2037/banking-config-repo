@@ -21,14 +21,6 @@ spring:
       hibernate:
         format_sql: true
 
-  config:
-    import: optional:configserver:http://localhost:8888
-
-  cloud:
-    config:
-      enabled: true
-      fail-fast: false
-
   # Gmail SMTP Configuration
   mail:
     host: smtp.gmail.com
@@ -46,6 +38,7 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
+# Eureka Discovery Configuration
 eureka:
   client:
     register-with-eureka: true
@@ -84,7 +77,7 @@ security:
     max-requests: 3
     request-window-minutes: 15
 
-# Actuator and Monitoring
+# Actuator and Monitoring Configuration
 management:
   endpoints:
     web:
